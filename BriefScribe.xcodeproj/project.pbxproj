@@ -1,0 +1,541 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A00000000000000000000101 /* BriefScribeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000201 /* BriefScribeApp.swift */; };
+		A00000000000000000000102 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000202 /* ContentView.swift */; };
+		A00000000000000000000103 /* Domain.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000203 /* Domain.swift */; };
+		A00000000000000000000104 /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000204 /* Persistence.swift */; };
+		A00000000000000000000105 /* WorkspaceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000205 /* WorkspaceModel.swift */; };
+		A00000000000000000000106 /* AudioNexus.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000206 /* AudioNexus.swift */; };
+		A00000000000000000000107 /* BriefScribeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000207 /* BriefScribeTests.swift */; };
+		A00000000000000000000108 /* AudioNexus.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A00000000000000000000210 /* AudioNexus.framework */; };
+		A00000000000000000000109 /* AudioNexus.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = A00000000000000000000210 /* AudioNexus.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		A00000000000000000000110 /* AudioNexus.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A00000000000000000000210 /* AudioNexus.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A00000000000000000000301 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A00000000000000000000401 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A00000000000000000000502;
+			remoteInfo = AudioNexus;
+		};
+		A00000000000000000000302 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A00000000000000000000401 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A00000000000000000000501;
+			remoteInfo = BriefScribe;
+		};
+		A00000000000000000000303 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A00000000000000000000401 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A00000000000000000000502;
+			remoteInfo = AudioNexus;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A00000000000000000000601 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				A00000000000000000000109 /* AudioNexus.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		A00000000000000000000201 /* BriefScribeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BriefScribeApp.swift; sourceTree = "<group>"; };
+		A00000000000000000000202 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A00000000000000000000203 /* Domain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Domain.swift; sourceTree = "<group>"; };
+		A00000000000000000000204 /* Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence.swift; sourceTree = "<group>"; };
+		A00000000000000000000205 /* WorkspaceModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceModel.swift; sourceTree = "<group>"; };
+		A00000000000000000000206 /* AudioNexus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioNexus.swift; sourceTree = "<group>"; };
+		A00000000000000000000207 /* BriefScribeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BriefScribeTests.swift; sourceTree = "<group>"; };
+		A00000000000000000000208 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A00000000000000000000209 /* BriefScribe.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BriefScribe.entitlements; sourceTree = "<group>"; };
+		A00000000000000000000210 /* AudioNexus.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = AudioNexus.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000000211 /* BriefScribe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BriefScribe.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000000212 /* BriefScribeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BriefScribeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A00000000000000000000701 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000000108 /* AudioNexus.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000702 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000703 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000000110 /* AudioNexus.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A00000000000000000000801 = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000802 /* BriefScribe */,
+				A00000000000000000000803 /* AudioNexus */,
+				A00000000000000000000804 /* BriefScribeTests */,
+				A00000000000000000000805 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A00000000000000000000802 /* BriefScribe */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000201 /* BriefScribeApp.swift */,
+				A00000000000000000000202 /* ContentView.swift */,
+				A00000000000000000000203 /* Domain.swift */,
+				A00000000000000000000204 /* Persistence.swift */,
+				A00000000000000000000205 /* WorkspaceModel.swift */,
+				A00000000000000000000209 /* BriefScribe.entitlements */,
+				A00000000000000000000208 /* Info.plist */,
+			);
+			path = BriefScribe;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000803 /* AudioNexus */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000206 /* AudioNexus.swift */,
+			);
+			path = AudioNexus;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000804 /* BriefScribeTests */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000207 /* BriefScribeTests.swift */,
+			);
+			path = BriefScribeTests;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000805 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000211 /* BriefScribe.app */,
+				A00000000000000000000210 /* AudioNexus.framework */,
+				A00000000000000000000212 /* BriefScribeTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A00000000000000000000501 /* BriefScribe */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000000901 /* Build configuration list for PBXNativeTarget "BriefScribe" */;
+			buildPhases = (
+				A00000000000000000000A01 /* Sources */,
+				A00000000000000000000701 /* Frameworks */,
+				A00000000000000000000601 /* Embed Frameworks */,
+				A00000000000000000000B01 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A00000000000000000000C01 /* PBXTargetDependency */,
+			);
+			name = BriefScribe;
+			productName = BriefScribe;
+			productReference = A00000000000000000000211 /* BriefScribe.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A00000000000000000000502 /* AudioNexus */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000000902 /* Build configuration list for PBXNativeTarget "AudioNexus" */;
+			buildPhases = (
+				A00000000000000000000A02 /* Sources */,
+				A00000000000000000000702 /* Frameworks */,
+				A00000000000000000000B02 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AudioNexus;
+			productName = AudioNexus;
+			productReference = A00000000000000000000210 /* AudioNexus.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		A00000000000000000000503 /* BriefScribeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000000903 /* Build configuration list for PBXNativeTarget "BriefScribeTests" */;
+			buildPhases = (
+				A00000000000000000000A03 /* Sources */,
+				A00000000000000000000703 /* Frameworks */,
+				A00000000000000000000B03 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A00000000000000000000C02 /* PBXTargetDependency */,
+				A00000000000000000000C03 /* PBXTargetDependency */,
+			);
+			name = BriefScribeTests;
+			productName = BriefScribeTests;
+			productReference = A00000000000000000000212 /* BriefScribeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A00000000000000000000401 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2710;
+				LastUpgradeCheck = 2710;
+				TargetAttributes = {
+					A00000000000000000000501 = {
+						CreatedOnToolsVersion = 27.1;
+					};
+					A00000000000000000000502 = {
+						CreatedOnToolsVersion = 27.1;
+					};
+					A00000000000000000000503 = {
+						CreatedOnToolsVersion = 27.1;
+						TestTargetID = A00000000000000000000501;
+					};
+				};
+			};
+			buildConfigurationList = A00000000000000000000904 /* Build configuration list for PBXProject "BriefScribe" */;
+			compatibilityVersion = "Xcode 16.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A00000000000000000000801;
+			productRefGroup = A00000000000000000000805 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A00000000000000000000501 /* BriefScribe */,
+				A00000000000000000000502 /* AudioNexus */,
+				A00000000000000000000503 /* BriefScribeTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A00000000000000000000B01 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000B02 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000B03 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A00000000000000000000A01 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000000101 /* BriefScribeApp.swift in Sources */,
+				A00000000000000000000102 /* ContentView.swift in Sources */,
+				A00000000000000000000103 /* Domain.swift in Sources */,
+				A00000000000000000000104 /* Persistence.swift in Sources */,
+				A00000000000000000000105 /* WorkspaceModel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000A02 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000000106 /* AudioNexus.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000A03 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000000107 /* BriefScribeTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A00000000000000000000C01 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A00000000000000000000502 /* AudioNexus */;
+			targetProxy = A00000000000000000000301 /* PBXContainerItemProxy */;
+		};
+		A00000000000000000000C02 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A00000000000000000000501 /* BriefScribe */;
+			targetProxy = A00000000000000000000302 /* PBXContainerItemProxy */;
+		};
+		A00000000000000000000C03 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A00000000000000000000502 /* AudioNexus */;
+			targetProxy = A00000000000000000000303 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A00000000000000000000D01 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = BriefScribe/BriefScribe.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BriefScribe/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.BriefScribe;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A00000000000000000000D02 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = BriefScribe/BriefScribe.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BriefScribe/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.BriefScribe;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A00000000000000000000D03 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.AudioNexus;
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A00000000000000000000D04 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.AudioNexus;
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A00000000000000000000D05 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.BriefScribeTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BriefScribe.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BriefScribe";
+			};
+			name = Debug;
+		};
+		A00000000000000000000D06 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.BriefScribeTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BriefScribe.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BriefScribe";
+			};
+			name = Release;
+		};
+		A00000000000000000000D07 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A00000000000000000000D08 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A00000000000000000000901 /* Build configuration list for PBXNativeTarget "BriefScribe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000000D01 /* Debug */,
+				A00000000000000000000D02 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A00000000000000000000902 /* Build configuration list for PBXNativeTarget "AudioNexus" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000000D03 /* Debug */,
+				A00000000000000000000D04 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A00000000000000000000903 /* Build configuration list for PBXNativeTarget "BriefScribeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000000D05 /* Debug */,
+				A00000000000000000000D06 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A00000000000000000000904 /* Build configuration list for PBXProject "BriefScribe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000000D07 /* Debug */,
+				A00000000000000000000D08 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A00000000000000000000401 /* Project object */;
+}
