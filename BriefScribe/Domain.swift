@@ -1,4 +1,3 @@
-import AudioNexus
 import Foundation
 
 struct Meeting: Codable, Equatable, Identifiable, Sendable {
@@ -29,7 +28,7 @@ struct Meeting: Codable, Equatable, Identifiable, Sendable {
 enum MeetingSessionState: Equatable {
     case ready
     case starting(requestedAt: Date)
-    case recording(startedAt: Date, temporaryFileURL: URL)
+    case recording(startedAt: Date)
     case stopped(recording: TemporaryRecording, stoppedAt: Date)
 
     var isBusy: Bool {
@@ -41,16 +40,6 @@ enum MeetingSessionState: Equatable {
         }
     }
 
-    var temporaryFileURL: URL? {
-        switch self {
-        case .ready, .starting:
-            nil
-        case let .recording(_, temporaryFileURL):
-            temporaryFileURL
-        case let .stopped(recording, _):
-            recording.fileURL
-        }
-    }
 }
 
 enum MeetingSessionTransitionError: LocalizedError, Equatable {
@@ -83,14 +72,11 @@ struct MeetingSessionMachine: Equatable {
         state = .starting(requestedAt: date)
     }
 
-    mutating func confirmStart(temporaryFileURL: URL) throws {
+    mutating func confirmStart() throws {
         guard case let .starting(requestedAt) = state else {
             throw MeetingSessionTransitionError.expectedStarting
         }
-        state = .recording(
-            startedAt: requestedAt,
-            temporaryFileURL: temporaryFileURL
-        )
+        state = .recording(startedAt: requestedAt)
     }
 
     mutating func failStart() {

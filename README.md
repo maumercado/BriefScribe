@@ -2,8 +2,9 @@
 
 BriefScribe is a deliberately small, native SwiftUI meeting-notes app for iOS
 and macOS. The first slice records microphone audio to a temporary WAV file,
-enforces the recording lifecycle with an explicit state machine, edits notes as
-plain Markdown, and persists meetings locally.
+normalized to 16 kHz mono PCM through the shared echo-core package, enforces the
+recording lifecycle with an explicit state machine, edits notes as plain
+Markdown, and persists meetings locally.
 
 This repository intentionally does **not** include calendar integration,
 transcription, LLM features, cloud sync, audio playback, or rich-text editing.
@@ -11,11 +12,9 @@ transcription, LLM features, cloud sync, audio playback, or rich-text editing.
 ## Requirements
 
 - Xcode 27.1 or newer with the Swift 6.4 compiler
-- iOS 18 or newer
-- macOS 15 or newer
-
-The project builds against the latest SDK selected by Xcode while retaining the
-deployment targets above.
+- iOS 27 or newer
+- macOS 27 or newer
+- A sibling checkout of `echo-core` at `../echo-core`
 
 ## Run
 
@@ -30,21 +29,23 @@ capture. The first run creates a local meeting automatically.
 ## Project layout
 
 ```text
-AudioNexus/
-  AudioNexus.swift          Capture protocol, AVAudioEngine adapter, WAV ownership
 BriefScribe/
   BriefScribeApp.swift      App entry point and scene lifecycle handling
   ContentView.swift         SwiftUI meeting list, recorder controls, Markdown editor
   Domain.swift              Meeting model and recording state machine
+  MeetingAudioCapture.swift App-owned capture boundary and recording values
+  EchoCoreCapture.swift     Adapter from echo-core events to app recording lifecycle
   Persistence.swift         SQLite meeting repository (GRDB)
   WorkspaceModel.swift      UI orchestration and dependency boundary
 BriefScribeTests/
-  BriefScribeTests.swift    State, persistence, and temporary-file tests
+  BriefScribeTests.swift    State-machine and persistence tests
+  EchoCoreCaptureTests.swift Adapter mapping and unexpected-end tests
+../echo-core/
+  Sources/AudioNexusCapture Shared microphone capture and temporary WAV mechanics
 ```
 
-`AudioNexus` is the name of the local capture module in this repository; it is
-not a bundled third-party SDK. Its protocol boundary is the intended integration
-point if a proprietary AudioNexus implementation is introduced later.
+The Xcode project consumes `AudioNexusCapture` from `../echo-core` as a local
+Swift package. It does not link `AudioNexusParakeet` yet.
 
 ## Architecture
 
@@ -52,10 +53,11 @@ point if a proprietary AudioNexus implementation is introduced later.
 flowchart LR
     UI[SwiftUI views] --> VM[WorkspaceModel]
     VM --> SM[MeetingSessionMachine]
-    VM --> AC[AudioCapturing protocol]
+    VM --> AC[MeetingAudioCapturing protocol]
     VM --> MP[MeetingPersisting protocol]
-    AC --> AV[AVAudioNexusCapture]
-    AV --> WAV[TemporaryWAVStore]
+    AC --> EC[EchoCoreCapture adapter]
+    EC --> MIC[MicrophoneCaptureService]
+    EC --> WAV[TemporaryRecordingStore + WAVRecordingWriter]
     MP --> MR[MeetingRepository]
     MR --> DB[Application Support SQLite via GRDB]
 ```
@@ -68,12 +70,13 @@ flowchart LR
   sequences capture, state transitions, meeting selection, and persistence.
 - `MeetingSessionMachine` is a value type with no I/O. It rejects invalid
   transitions and is independently testable.
-- `AudioCapturing` isolates the app from `AVAudioEngine`. Tests and future capture
-  providers can replace the live implementation without changing the UI.
+- `MeetingAudioCapturing` isolates the app from echo-core. Tests and future
+  capture providers can replace the live implementation without changing the UI.
+- `EchoCoreCapture` is `@MainActor`; echo-core's capture service, writer and
+  temporary store are actors. The adapter subscribes to capture events before
+  starting and forwards unexpected interruptions and failures to the model.
 - `MeetingPersisting` isolates storage. `MeetingRepository` uses a GRDB
   `DatabaseQueue`, so reads and writes are serialized off the main thread.
-- The real-time audio callback writes through a small locked writer because
-  `AVAudioFile` is not concurrency-safe.
 
 There is no service locator or dependency-injection framework. Dependencies are
 passed into `WorkspaceModel` through its initializer to keep the first slice
@@ -89,7 +92,8 @@ ready -> starting -> recording -> stopped -> ready
 
 - `starting` is entered before requesting microphone permission. This prevents
   repeated Record taps or meeting changes from starting overlapping sessions.
-- `recording` begins only after `AVAudioEngine` starts and owns a temporary URL.
+- `recording` begins only after echo-core starts the microphone service and the
+  adapter owns a WAV writer.
 - `stopped` retains `TemporaryRecording` metadata and its WAV URL until the user
   discards it, starts another recording, or changes meetings.
 - Capture/setup/write failures return the machine to `ready` and clean up partial
@@ -97,23 +101,28 @@ ready -> starting -> recording -> stopped -> ready
 - iOS stops an active recording when its scene deactivates, avoiding unsupported
   background capture. macOS keeps recording when the window loses focus.
 
-## AudioNexus and temporary WAV lifecycle
+## echo-core and temporary WAV lifecycle
 
-`AVAudioNexusCapture` requests microphone permission, configures the iOS audio
-session when applicable, installs an input-node tap, and writes 16-bit linear
-PCM WAV data. The macOS target includes the App Sandbox audio-input entitlement;
-both platforms declare a microphone usage description.
+`EchoCoreCapture` adapts `MicrophoneCaptureService`'s event stream to
+BriefScribe's file-oriented recording boundary. It creates a
+`WAVRecordingWriter` before capture starts, appends each normalized frame, and
+finalizes the writer when the user stops. Recordings are signed 16-bit linear
+PCM WAV files at 16 kHz, mono, ready for later transcription.
 
-Temporary files are owned exclusively by:
+The macOS target includes the App Sandbox audio-input entitlement; both
+platforms declare a microphone usage description. Temporary files are owned by
+echo-core's `TemporaryRecordingStore` under:
 
 ```text
-FileManager.default.temporaryDirectory/BriefScribe-AudioNexus/
+Caches/AudioNexus/Recordings/
 ```
 
-Ownership checks prevent the cleanup code from deleting files outside that
-directory. A stopped WAV is deliberately transient: it is removed when
-discarded or replaced, and abandoned WAV files are purged on the next launch.
-Audio paths are never stored in the meetings database.
+On interruption or capture failure, the adapter stops capture, discards the
+partial writer and tells `WorkspaceModel` to return the session machine to
+`ready`. A finalized WAV remains transient: it is removed through
+`TemporaryRecordingStore.remove` when discarded or replaced. On launch,
+`.partial` and `.wav` files older than 24 hours are considered abandoned and
+removed. Audio paths are never stored in the meetings database.
 
 If durable audio is added later, move the completed file into Application
 Support before persisting its relative path. Do not persist a temporary URL.
@@ -162,12 +171,14 @@ The unit-test target covers:
 
 - valid and invalid meeting-state transitions
 - recovery from a failed recording start
+- adapter metadata, interruption and failure mapping without microphone access
+- recovery when a capture provider reports an unexpected recording end
 - SQLite round trips; saving some meetings keeps all others; older saves do
   not replace newer edits
 - legacy `meetings.json` import, including a corrupt file left untouched and
   existing rows not replaced
-- owned temporary-WAV purging
-- protection against deleting files outside the owned temporary directory
+
+echo-core owns and tests WAV writing, store ownership and stale-file cleanup.
 
 Run tests in Xcode with **Product → Test**, or from macOS:
 
@@ -175,12 +186,14 @@ Run tests in Xcode with **Product → Test**, or from macOS:
 xcodebuild test \
   -project BriefScribe.xcodeproj \
   -scheme BriefScribe \
-  -destination 'platform=macOS'
+  -destination 'platform=macOS' \
+  -derivedDataPath /tmp/dd-bs-adapter \
+  CODE_SIGNING_ALLOWED=NO
 ```
 
 ## Safe extension points
 
-- **New capture backend:** conform to `AudioCapturing` and inject it into
+- **New capture backend:** conform to `MeetingAudioCapturing` and inject it into
   `WorkspaceModel`.
 - **Different persistence:** conform to `MeetingPersisting`; keep audio storage
   separate from meeting metadata.
@@ -200,5 +213,5 @@ rather than being added to `WorkspaceModel`.
 - There is no meeting deletion, audio playback, export, or recovery UI.
 - Storage holds meetings only. Recordings, transcripts and full-text search
   tables come with transcription.
-- Audio interruption and route-change recovery beyond scene deactivation remain
-  future work.
+- Capture interruptions and failures end the current recording and surface an
+  error. Automatic route-change recovery remains future work.

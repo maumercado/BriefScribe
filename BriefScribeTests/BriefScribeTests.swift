@@ -1,4 +1,3 @@
-import AudioNexus
 import Foundation
 import XCTest
 @testable import BriefScribe
@@ -19,10 +18,10 @@ final class MeetingSessionMachineTests: XCTestCase {
         try machine.beginStart(at: startedAt)
         XCTAssertEqual(machine.state, .starting(requestedAt: startedAt))
 
-        try machine.confirmStart(temporaryFileURL: fileURL)
+        try machine.confirmStart()
         XCTAssertEqual(
             machine.state,
-            .recording(startedAt: startedAt, temporaryFileURL: fileURL)
+            .recording(startedAt: startedAt)
         )
 
         try machine.stop(with: recording, at: stoppedAt)
@@ -214,49 +213,5 @@ final class MeetingRepositoryTests: XCTestCase {
         XCTAssertEqual(inserted, 0)
         let restored = try await repository.loadMeetings()
         XCTAssertEqual(restored, [existing])
-    }
-}
-
-@MainActor
-final class TemporaryWAVStoreTests: XCTestCase {
-    func testPurgeRemovesOwnedWAVFilesOnly() throws {
-        let rootURL = FileManager.default.temporaryDirectory
-            .appending(path: UUID().uuidString, directoryHint: .isDirectory)
-        defer {
-            try? FileManager.default.removeItem(at: rootURL)
-        }
-
-        let store = TemporaryWAVStore(directoryURL: rootURL)
-        let wavURL = try store.makeRecordingURL()
-        try Data("audio".utf8).write(to: wavURL)
-        let textURL = store.directoryURL.appending(path: "keep.txt")
-        try Data("keep".utf8).write(to: textURL)
-
-        try store.purge()
-
-        XCTAssertFalse(FileManager.default.fileExists(atPath: wavURL.path))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: textURL.path))
-    }
-
-    func testDiscardDoesNotDeleteFilesOutsideOwnedDirectory() throws {
-        let rootURL = FileManager.default.temporaryDirectory
-            .appending(path: UUID().uuidString, directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(
-            at: rootURL,
-            withIntermediateDirectories: true
-        )
-        defer {
-            try? FileManager.default.removeItem(at: rootURL)
-        }
-
-        let store = TemporaryWAVStore(
-            directoryURL: rootURL.appending(path: "recordings")
-        )
-        let outsideURL = rootURL.appending(path: "outside.wav")
-        try Data("keep".utf8).write(to: outsideURL)
-
-        try store.discard(outsideURL)
-
-        XCTAssertTrue(FileManager.default.fileExists(atPath: outsideURL.path))
     }
 }

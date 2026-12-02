@@ -54,7 +54,9 @@ struct ContentView: View {
     private var meetingList: some View {
         List(model.meetings) { meeting in
             Button {
-                model.selectMeeting(meeting.id)
+                Task {
+                    await model.selectMeeting(meeting.id)
+                }
             } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(meeting.title.isEmpty ? "Untitled meeting" : meeting.title)
@@ -159,7 +161,7 @@ struct ContentView: View {
             Label("Requesting microphone access…", systemImage: "mic.badge.plus")
                 .foregroundStyle(.secondary)
 
-        case let .recording(startedAt, _):
+        case let .recording(startedAt):
             HStack {
                 ProgressView()
                     .controlSize(.small)
@@ -177,7 +179,9 @@ struct ContentView: View {
                     .font(.caption.monospaced())
                     .foregroundStyle(.secondary)
                 Button("Discard temporary audio", role: .destructive) {
-                    model.discardRecording()
+                    Task {
+                        await model.discardRecording()
+                    }
                 }
                 .buttonStyle(.borderless)
             }
