@@ -70,31 +70,150 @@ final class MeetingSessionMachineTests: XCTestCase {
 
 @MainActor
 final class MeetingRepositoryTests: XCTestCase {
-    func testRoundTripPersistsMeetings() async throws {
-        let rootURL = FileManager.default.temporaryDirectory
+    private var rootURL: URL!
+
+    override func setUp() async throws {
+        rootURL = FileManager.default.temporaryDirectory
             .appending(path: UUID().uuidString, directoryHint: .isDirectory)
-        defer {
-            try? FileManager.default.removeItem(at: rootURL)
-        }
-
-        let repository = MeetingRepository(
-            fileURL: rootURL.appending(path: "meetings.json")
+        try FileManager.default.createDirectory(
+            at: rootURL,
+            withIntermediateDirectories: true
         )
-        let date = Date(timeIntervalSince1970: 1_700_000_000)
-        let meetings = [
-            Meeting(
-                title: "Planning",
-                notesMarkdown: "# Decisions\n\n- Ship the first slice",
-                createdAt: date,
-                updatedAt: date,
-                lastRecordedAt: date
-            ),
-        ]
+    }
 
-        try await repository.saveMeetings(meetings)
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: rootURL)
+    }
 
-        let restoredMeetings = try await repository.loadMeetings()
-        XCTAssertEqual(restoredMeetings, meetings)
+    private var legacyURL: URL {
+        rootURL.appending(path: "meetings.json")
+    }
+
+    private func makeRepository() -> MeetingRepository {
+        MeetingRepository(
+            databaseURL: rootURL.appending(path: "BriefScribe.sqlite"),
+            legacyJSONURL: legacyURL
+        )
+    }
+
+    private func meeting(
+        _ title: String,
+        updatedAt seconds: TimeInterval = 1_700_000_000
+    ) -> Meeting {
+        let date = Date(timeIntervalSince1970: seconds)
+        return Meeting(
+            title: title,
+            notesMarkdown: "# \(title)\n\n- item",
+            createdAt: Date(timeIntervalSince1970: 1_600_000_000),
+            updatedAt: date,
+            lastRecordedAt: date
+        )
+    }
+
+    func testRoundTripPersistsMeetings() async throws {
+        let repository = makeRepository()
+        let planning = meeting("Planning")
+
+        try await repository.upsertMeetings([planning])
+
+        let restored = try await makeRepository().loadMeetings()
+        XCTAssertEqual(restored, [planning])
+    }
+
+    func testSavingSomeMeetingsKeepsAllOthers() async throws {
+        let repository = makeRepository()
+        let first = meeting("First", updatedAt: 1_700_000_000)
+        let second = meeting("Second", updatedAt: 1_700_000_100)
+        try await repository.upsertMeetings([first, second])
+
+        let third = meeting("Third", updatedAt: 1_700_000_200)
+        try await repository.upsertMeetings([third])
+
+        let restored = try await repository.loadMeetings()
+        XCTAssertEqual(restored.map(\.title), ["Third", "Second", "First"])
+    }
+
+    func testOlderSaveDoesNotReplaceNewerEdit() async throws {
+        let repository = makeRepository()
+        var newer = meeting("Newer", updatedAt: 1_700_000_100)
+        try await repository.upsertMeetings([newer])
+
+        var older = newer
+        older.title = "Older"
+        older.updatedAt = Date(timeIntervalSince1970: 1_700_000_000)
+        try await repository.upsertMeetings([older])
+
+        newer.title = "Newer"
+        let restored = try await repository.loadMeetings()
+        XCTAssertEqual(restored, [newer])
+    }
+
+    func testLegacyJSONIsImportedOnceAndKept() async throws {
+        let legacyJSON = """
+        [{"createdAt":"2023-11-14T22:13:20Z","id":"6F9619FF-8B86-D011-B42D-00C04FC964FF",\
+        "lastRecordedAt":"2023-11-14T22:13:20Z","notesMarkdown":"- old note",\
+        "title":"Old meeting","updatedAt":"2023-11-14T22:13:20Z"}]
+        """
+        try Data(legacyJSON.utf8).write(to: legacyURL)
+        let repository = makeRepository()
+
+        let inserted = try await repository.importLegacyMeetings()
+
+        XCTAssertEqual(inserted, 1)
+        let restored = try await repository.loadMeetings()
+        XCTAssertEqual(restored.map(\.title), ["Old meeting"])
+        XCTAssertEqual(
+            restored.first?.id,
+            UUID(uuidString: "6F9619FF-8B86-D011-B42D-00C04FC964FF")
+        )
+        XCTAssertFalse(FileManager.default.fileExists(atPath: legacyURL.path))
+        let backups = try FileManager.default.contentsOfDirectory(atPath: rootURL.path)
+            .filter { $0.hasPrefix("meetings-imported-") }
+        XCTAssertEqual(backups.count, 1)
+        let secondImport = try await repository.importLegacyMeetings()
+        XCTAssertEqual(secondImport, 0)
+    }
+
+    func testCorruptLegacyJSONIsLeftUntouchedAndNothingIsOverwritten() async throws {
+        let corrupt = Data("{ not json".utf8)
+        try corrupt.write(to: legacyURL)
+        let repository = makeRepository()
+
+        do {
+            _ = try await repository.importLegacyMeetings()
+            XCTFail("Expected the corrupt file to be rejected")
+        } catch {}
+
+        try await repository.upsertMeetings([meeting("New")])
+
+        XCTAssertEqual(try Data(contentsOf: legacyURL), corrupt)
+        let restored = try await repository.loadMeetings()
+        XCTAssertEqual(restored.map(\.title), ["New"])
+    }
+
+    func testLegacyImportDoesNotReplaceExistingMeetings() async throws {
+        let repository = makeRepository()
+        var existing = meeting("Edited in SQLite", updatedAt: 1_700_000_100)
+        existing = Meeting(
+            id: UUID(uuidString: "6F9619FF-8B86-D011-B42D-00C04FC964FF")!,
+            title: existing.title,
+            notesMarkdown: existing.notesMarkdown,
+            createdAt: existing.createdAt,
+            updatedAt: existing.updatedAt,
+            lastRecordedAt: existing.lastRecordedAt
+        )
+        try await repository.upsertMeetings([existing])
+        let legacyJSON = """
+        [{"createdAt":"2023-11-14T22:13:20Z","id":"6F9619FF-8B86-D011-B42D-00C04FC964FF",\
+        "notesMarkdown":"","title":"Stale JSON copy","updatedAt":"2023-11-14T22:13:20Z"}]
+        """
+        try Data(legacyJSON.utf8).write(to: legacyURL)
+
+        let inserted = try await repository.importLegacyMeetings()
+
+        XCTAssertEqual(inserted, 0)
+        let restored = try await repository.loadMeetings()
+        XCTAssertEqual(restored, [existing])
     }
 }
 
