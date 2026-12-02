@@ -14,6 +14,7 @@ final class WorkspaceModel {
     private let repository: any MeetingPersisting
     private let audioCapture: any AudioCapturing
     private var saveTask: Task<Void, Never>?
+    private var pendingMeetingIDs: Set<Meeting.ID> = []
 
     init(
         repository: any MeetingPersisting = MeetingRepository(),
@@ -64,6 +65,7 @@ final class WorkspaceModel {
         let meeting = Meeting()
         meetings.insert(meeting, at: 0)
         selectedMeetingID = meeting.id
+        pendingMeetingIDs.insert(meeting.id)
         await persistNow()
     }
 
@@ -163,6 +165,12 @@ final class WorkspaceModel {
         }
 
         do {
+            _ = try await repository.importLegacyMeetings()
+        } catch {
+            errorMessage = "meetings.json could not be imported and was left unchanged: \(error.localizedDescription)"
+        }
+
+        do {
             meetings = try await repository.loadMeetings()
                 .sorted { $0.updatedAt > $1.updatedAt }
 
@@ -172,7 +180,7 @@ final class WorkspaceModel {
                 let meeting = Meeting()
                 meetings = [meeting]
                 selectedMeetingID = meeting.id
-                try await repository.saveMeetings(meetings)
+                try await repository.upsertMeetings(meetings)
             }
         } catch {
             errorMessage = error.localizedDescription
@@ -188,6 +196,7 @@ final class WorkspaceModel {
         }
 
         update(&meetings[index])
+        pendingMeetingIDs.insert(selectedMeetingID)
         schedulePersistence()
     }
 
@@ -199,7 +208,7 @@ final class WorkspaceModel {
                 guard let self else {
                     return
                 }
-                try await self.repository.saveMeetings(self.meetings)
+                try await self.savePendingMeetings()
             } catch is CancellationError {
                 return
             } catch {
@@ -211,9 +220,23 @@ final class WorkspaceModel {
     private func persistNow() async {
         saveTask?.cancel()
         do {
-            try await repository.saveMeetings(meetings)
+            try await savePendingMeetings()
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Writes only meetings changed since the last successful save. IDs are
+    /// cleared before the write so edits made while it runs stay pending.
+    private func savePendingMeetings() async throws {
+        let ids = pendingMeetingIDs
+        let changedMeetings = meetings.filter { ids.contains($0.id) }
+        pendingMeetingIDs.removeAll()
+        do {
+            try await repository.upsertMeetings(changedMeetings)
+        } catch {
+            pendingMeetingIDs.formUnion(ids)
+            throw error
         }
     }
 

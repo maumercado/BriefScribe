@@ -17,6 +17,7 @@
 		A00000000000000000000108 /* AudioNexus.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A00000000000000000000210 /* AudioNexus.framework */; };
 		A00000000000000000000109 /* AudioNexus.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = A00000000000000000000210 /* AudioNexus.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		A00000000000000000000110 /* AudioNexus.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A00000000000000000000210 /* AudioNexus.framework */; };
+		A00000000000000000000111 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000F02 /* GRDB */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -78,6 +79,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A00000000000000000000108 /* AudioNexus.framework in Frameworks */,
+				A00000000000000000000111 /* GRDB in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -167,6 +169,9 @@
 				A00000000000000000000C01 /* PBXTargetDependency */,
 			);
 			name = BriefScribe;
+			packageProductDependencies = (
+				A00000000000000000000F02 /* GRDB */,
+			);
 			productName = BriefScribe;
 			productReference = A00000000000000000000211 /* BriefScribe.app */;
 			productType = "com.apple.product-type.application";
@@ -238,6 +243,9 @@
 				Base,
 			);
 			mainGroup = A00000000000000000000801;
+			packageReferences = (
+				A00000000000000000000F01 /* XCRemoteSwiftPackageReference "GRDB.swift" */,
+			);
 			productRefGroup = A00000000000000000000805 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -536,6 +544,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A00000000000000000000F01 /* XCRemoteSwiftPackageReference "GRDB.swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/groue/GRDB.swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 7.12.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A00000000000000000000F02 /* GRDB */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000000F01 /* XCRemoteSwiftPackageReference "GRDB.swift" */;
+			productName = GRDB;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A00000000000000000000401 /* Project object */;
 }

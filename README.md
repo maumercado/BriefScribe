@@ -36,7 +36,7 @@ BriefScribe/
   BriefScribeApp.swift      App entry point and scene lifecycle handling
   ContentView.swift         SwiftUI meeting list, recorder controls, Markdown editor
   Domain.swift              Meeting model and recording state machine
-  Persistence.swift         Atomic JSON meeting repository
+  Persistence.swift         SQLite meeting repository (GRDB)
   WorkspaceModel.swift      UI orchestration and dependency boundary
 BriefScribeTests/
   BriefScribeTests.swift    State, persistence, and temporary-file tests
@@ -56,8 +56,8 @@ flowchart LR
     VM --> MP[MeetingPersisting protocol]
     AC --> AV[AVAudioNexusCapture]
     AV --> WAV[TemporaryWAVStore]
-    MP --> MR[MeetingRepository actor]
-    MR --> JSON[Application Support JSON]
+    MP --> MR[MeetingRepository]
+    MR --> DB[Application Support SQLite via GRDB]
 ```
 
 ### Dependency and concurrency rules
@@ -70,8 +70,8 @@ flowchart LR
   transitions and is independently testable.
 - `AudioCapturing` isolates the app from `AVAudioEngine`. Tests and future capture
   providers can replace the live implementation without changing the UI.
-- `MeetingPersisting` isolates storage. `MeetingRepository` is an actor, so JSON
-  reads and writes are serialized away from UI state.
+- `MeetingPersisting` isolates storage. `MeetingRepository` uses a GRDB
+  `DatabaseQueue`, so reads and writes are serialized off the main thread.
 - The real-time audio callback writes through a small locked writer because
   `AVAudioFile` is not concurrency-safe.
 
@@ -113,7 +113,7 @@ FileManager.default.temporaryDirectory/BriefScribe-AudioNexus/
 Ownership checks prevent the cleanup code from deleting files outside that
 directory. A stopped WAV is deliberately transient: it is removed when
 discarded or replaced, and abandoned WAV files are purged on the next launch.
-Audio paths are never stored in the meeting JSON.
+Audio paths are never stored in the meetings database.
 
 If durable audio is added later, move the completed file into Application
 Support before persisting its relative path. Do not persist a temporary URL.
@@ -128,16 +128,30 @@ Support before persisting its relative path. Do not persist a temporary URL.
 - creation and update timestamps
 - timestamp of the last completed recording
 
-`MeetingRepository` encodes the complete meeting array as human-readable JSON
-with stable key ordering and writes it atomically to:
+`MeetingRepository` stores meetings in SQLite through
+[GRDB](https://github.com/groue/GRDB.swift) (7.12.1+, the app's only
+third-party package):
 
 ```text
-Application Support/BriefScribe/meetings.json
+Application Support/BriefScribe/BriefScribe.sqlite
 ```
 
+- The schema is versioned with GRDB's `DatabaseMigrator` (`v1_meetings`). Add a
+  new migration for each schema change. Never edit a shipped one.
+- `WorkspaceModel` tracks which meetings changed and saves only those rows.
+  Saves insert or update and never delete, so a failed load cannot overwrite
+  saved meetings.
+- An update is skipped when the stored row has a newer `updated_at`, so an
+  out-of-order save cannot replace a newer edit.
+- On launch, an existing `meetings.json` from earlier builds is imported. Rows
+  already in SQLite win. On success, the file is renamed to
+  `meetings-imported-<timestamp>.json`. If it cannot be decoded, the app shows
+  an error, leaves the file untouched and retries on the next launch.
+
 Title and note changes use a short 300 ms debounce. Pending changes are flushed
-when the scene deactivates. Startup temporary-file cleanup is isolated from JSON
-loading, so a cleanup failure cannot prevent valid notes from loading.
+when the scene deactivates. Startup temporary-file cleanup, the legacy import
+and loading each report their own errors, so one failure cannot block the
+others.
 
 The Markdown editor is intentionally a monospaced `TextEditor`; no attributed
 string or rich-text document model exists yet.
@@ -148,7 +162,10 @@ The unit-test target covers:
 
 - valid and invalid meeting-state transitions
 - recovery from a failed recording start
-- JSON persistence round trips
+- SQLite round trips; saving some meetings keeps all others; older saves do
+  not replace newer edits
+- legacy `meetings.json` import, including a corrupt file left untouched and
+  existing rows not replaced
 - owned temporary-WAV purging
 - protection against deleting files outside the owned temporary directory
 
@@ -181,6 +198,7 @@ rather than being added to `WorkspaceModel`.
 - Audio is microphone-only and temporary.
 - Only one capture session can exist at a time.
 - There is no meeting deletion, audio playback, export, or recovery UI.
-- Persistence is a single local JSON file with no migration layer yet.
+- Storage holds meetings only. Recordings, transcripts and full-text search
+  tables come with transcription.
 - Audio interruption and route-change recovery beyond scene deactivation remain
   future work.
