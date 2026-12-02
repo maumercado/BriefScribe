@@ -1,4 +1,3 @@
-import AudioNexus
 import Foundation
 import Observation
 
@@ -12,20 +11,35 @@ final class WorkspaceModel {
     var errorMessage: String?
 
     private let repository: any MeetingPersisting
-    private let audioCapture: any AudioCapturing
+    private let audioCapture: any MeetingAudioCapturing
+    private var captureEventTask: Task<Void, Never>?
     private var saveTask: Task<Void, Never>?
     private var pendingMeetingIDs: Set<Meeting.ID> = []
 
     init(
         repository: any MeetingPersisting = MeetingRepository(),
-        audioCapture: any AudioCapturing = AVAudioNexusCapture()
+        audioCapture: (any MeetingAudioCapturing)? = nil
     ) {
         self.repository = repository
-        self.audioCapture = audioCapture
+        self.audioCapture = audioCapture ?? EchoCoreCapture()
+
+        captureEventTask = Task { [weak self, audioCapture = self.audioCapture] in
+            for await unexpectedEnd in audioCapture.unexpectedRecordingEnds {
+                guard !Task.isCancelled else {
+                    return
+                }
+                self?.handleUnexpectedRecordingEnd(unexpectedEnd)
+            }
+        }
 
         Task {
             await prepare()
         }
+    }
+
+    isolated deinit {
+        captureEventTask?.cancel()
+        saveTask?.cancel()
     }
 
     var selectedMeeting: Meeting? {
@@ -59,7 +73,7 @@ final class WorkspaceModel {
             return
         }
 
-        guard discardStoppedRecordingIfNeeded() else {
+        guard await discardStoppedRecordingIfNeeded() else {
             return
         }
         let meeting = Meeting()
@@ -69,7 +83,7 @@ final class WorkspaceModel {
         await persistNow()
     }
 
-    func selectMeeting(_ id: Meeting.ID) {
+    func selectMeeting(_ id: Meeting.ID) async {
         guard canChangeMeeting else {
             errorMessage = "Stop the current recording before changing meetings."
             return
@@ -78,7 +92,7 @@ final class WorkspaceModel {
             return
         }
 
-        guard discardStoppedRecordingIfNeeded() else {
+        guard await discardStoppedRecordingIfNeeded() else {
             return
         }
         selectedMeetingID = id
@@ -89,18 +103,18 @@ final class WorkspaceModel {
             return
         }
 
-        guard discardStoppedRecordingIfNeeded() else {
+        guard await discardStoppedRecordingIfNeeded() else {
             return
         }
 
         do {
             try session.beginStart(at: .now)
-            let fileURL = try await audioCapture.startRecording()
+            try await audioCapture.startRecording()
             do {
-                try session.confirmStart(temporaryFileURL: fileURL)
+                try session.confirmStart()
             } catch {
                 if let recording = try? await audioCapture.stopRecording() {
-                    try? audioCapture.discardRecording(at: recording.fileURL)
+                    try? await audioCapture.discardRecording(at: recording.fileURL)
                 }
                 throw error
             }
@@ -125,10 +139,10 @@ final class WorkspaceModel {
         }
     }
 
-    func discardRecording() {
+    func discardRecording() async {
         do {
             let fileURL = try session.stoppedRecordingURL()
-            try audioCapture.discardRecording(at: fileURL)
+            try await audioCapture.discardRecording(at: fileURL)
             try session.confirmDiscard()
         } catch {
             errorMessage = error.localizedDescription
@@ -159,7 +173,7 @@ final class WorkspaceModel {
         }
 
         do {
-            try audioCapture.purgeAbandonedRecordings()
+            try await audioCapture.purgeAbandonedRecordings()
         } catch {
             errorMessage = "Temporary audio cleanup failed: \(error.localizedDescription)"
         }
@@ -240,15 +254,25 @@ final class WorkspaceModel {
         }
     }
 
+    private func handleUnexpectedRecordingEnd(
+        _ unexpectedEnd: MeetingAudioCaptureUnexpectedEnd
+    ) {
+        guard case .recording = session.state else {
+            return
+        }
+        session.failRecording()
+        errorMessage = unexpectedEnd.localizedDescription
+    }
+
     @discardableResult
-    private func discardStoppedRecordingIfNeeded() -> Bool {
+    private func discardStoppedRecordingIfNeeded() async -> Bool {
         guard case .stopped = session.state else {
             return true
         }
 
         do {
             let fileURL = try session.stoppedRecordingURL()
-            try audioCapture.discardRecording(at: fileURL)
+            try await audioCapture.discardRecording(at: fileURL)
             try session.confirmDiscard()
             return true
         } catch {
